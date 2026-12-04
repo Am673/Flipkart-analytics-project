@@ -1,12 +1,56 @@
+
+import os
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from sqlalchemy import create_engine, text, bindparam
+from sqlalchemy import create_engine, URL, text, bindparam
+from sqlalchemy.exc import SQLAlchemyError
 
-st.set_page_config(page_title="Flipkart Product Dashboard", layout="wide")
+st.set_page_config(
+    page_title="Flipkart Product Dashboard",
+    layout="wide"
+)
 
-engine = create_engine("mysql+pymysql://root:Raid123@127.0.0.1:3306/flipkart_db")
+# ---------- MySQL connection settings ----------
+DB_USER = os.getenv("DB_USER", "flipkart_app")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
+DB_HOST = os.getenv("DB_HOST", "127.0.0.1")
+DB_PORT = int(os.getenv("DB_PORT", "3306"))
+DB_NAME = os.getenv("DB_NAME", "flipkart_db")
 
+if not DB_PASSWORD:
+    st.error("MySQL password is missing.")
+    st.info("Please set the DB_PASSWORD environment variable.")
+    st.stop()
+
+# Safely construct the connection URL
+db_url = URL.create(
+    drivername="mysql+pymysql",
+    username=DB_USER,
+    password=DB_PASSWORD,
+    host=DB_HOST,
+    port=DB_PORT,
+    database=DB_NAME
+)
+
+engine = create_engine(
+    db_url,
+    pool_pre_ping=True,
+    connect_args={"connect_timeout": 10}
+)
+
+# ---------- Test database connection ----------
+try:
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+        connection.execute(
+            text("SELECT 1 FROM products_clean LIMIT 1")
+        )
+
+except SQLAlchemyError as error:
+    st.error("MySQL connection failed or products_clean table is unavailable.")
+    st.code(str(error).splitlines()[0])
+    st.stop()
 
 def run(sql, cats, brands):
     stmt = text(sql).bindparams(
