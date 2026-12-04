@@ -30,4 +30,4 @@ The dataset appears to be synthetic: category averages for price, discount and r
 - Missing rating_category filled from rating
 
 ## Repository
-GitHub: https://github.com/<Am673>/<repo-name>
+GitHub: https://github.com/Am673/Flipkart-analytics-project
