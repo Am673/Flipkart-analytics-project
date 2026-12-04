@@ -1,0 +1,11 @@
+pandas
+streamlit
+numpy
+sqlalchemy
+mysqlclient
+mysql-connector-python
+pymysql
+streamlit-option-menu
+matplotlib
+plotly
+seaborn
